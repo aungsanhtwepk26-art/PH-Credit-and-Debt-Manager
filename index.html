@@ -1,0 +1,1761 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>အကြွေးစာရင်း စီမံခန့်ခွဲမှုစနစ်</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Myanmar:wght@400;600;700;800&family=Padauk:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --success: #16a34a;
+            --danger: #dc2626;
+            --warning: #d97706;
+            --info: #0284c7;
+            --slate: #475569;
+            --bg: #f1f5f9;
+            --card: #ffffff;
+            --text: #1e293b;
+            --border: #e2e8f0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Noto Sans Myanmar', 'Padauk', 'Myanmar Text', system-ui, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            padding: 0 12px 24px;
+            line-height: 1.6;
+        }
+
+        /* Splash Screen (10s Animated Intro) */
+        .splash-screen {
+            position: fixed;
+            inset: 0;
+            z-index: 5000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: radial-gradient(circle at 20% 20%, #1d4ed8 0%, #0f172a 58%, #020617 100%);
+            color: #fff;
+            transition: opacity 0.65s ease, visibility 0.65s ease, transform 0.65s ease;
+        }
+
+        .splash-screen.hide {
+            opacity: 0;
+            visibility: hidden;
+            transform: scale(1.03);
+            pointer-events: none;
+        }
+
+        .splash-orb {
+            position: absolute;
+            width: 280px;
+            height: 280px;
+            border-radius: 999px;
+            filter: blur(70px);
+            opacity: 0.35;
+            pointer-events: none;
+            animation: floatOrb 6s ease-in-out infinite alternate;
+        }
+
+        .splash-orb.one { background: #38bdf8; top: 8%; left: 10%; }
+        .splash-orb.two { background: #818cf8; bottom: 10%; right: 12%; animation-delay: -3s; }
+
+        @keyframes floatOrb {
+            from { transform: translate(0, 0) scale(1); }
+            to { transform: translate(24px, -20px) scale(1.12); }
+        }
+
+        .splash-card {
+            position: relative;
+            max-width: 560px;
+            width: 100%;
+            text-align: center;
+            padding: 34px 26px 28px;
+            border-radius: 24px;
+            background: rgba(15, 23, 42, 0.72);
+            border: 1px solid rgba(148, 163, 184, 0.28);
+            box-shadow: 0 25px 70px rgba(0, 0, 0, 0.45);
+            backdrop-filter: blur(12px);
+            animation: splashEnter 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        @keyframes splashEnter {
+            from { opacity: 0; transform: translateY(20px) scale(0.96); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .splash-skip {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            background: rgba(255, 255, 255, 0.08);
+            color: #e2e8f0;
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .splash-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 14px;
+            border-radius: 999px;
+            background: rgba(56, 189, 248, 0.16);
+            border: 1px solid rgba(125, 211, 252, 0.35);
+            color: #bae6fd;
+            font-size: 0.82rem;
+            font-weight: 700;
+            margin-bottom: 16px;
+        }
+
+        .splash-title {
+            font-size: 1.38rem;
+            font-weight: 800;
+            line-height: 1.75;
+            padding: 4px 0;
+            background: linear-gradient(90deg, #ffffff 0%, #93c5fd 45%, #fde68a 75%, #ffffff 100%);
+            background-size: 220% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: textShimmer 4.5s linear infinite;
+            margin-bottom: 10px;
+        }
+
+        @keyframes textShimmer {
+            0% { background-position: 0% center; }
+            100% { background-position: 220% center; }
+        }
+
+        .splash-sub { font-size: 0.9rem; color: #cbd5e1; line-height: 1.65; margin-bottom: 22px; }
+
+        .splash-progress-wrap {
+            width: 100%;
+            height: 8px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.12);
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+
+        .splash-progress-bar {
+            height: 100%;
+            width: 100%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #38bdf8, #60a5fa, #facc15);
+            transition: width 0.25s linear;
+        }
+
+        .splash-timer { font-size: 0.82rem; color: #94a3b8; font-weight: 600; }
+
+        .container { max-width: 1160px; margin: 0 auto; }
+
+        .sticky-top-wrapper {
+            position: sticky;
+            top: 0;
+            z-index: 900;
+            background: linear-gradient(to bottom, var(--bg) 0%, var(--bg) 94%, rgba(241, 245, 249, 0.94) 100%);
+            padding-top: 10px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #cbd5e1;
+            margin-bottom: 14px;
+        }
+
+        .top-bar {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .top-spacer { min-height: 1px; }
+        header { text-align: center; overflow: visible; }
+
+        header h1 {
+            display: inline-block;
+            color: #1d4ed8;
+            font-size: 1.48rem;
+            font-weight: 800;
+            letter-spacing: 0.2px;
+            line-height: 1.65;
+            padding: 6px 4px 4px;
+        }
+
+        header p {
+            font-size: 0.8rem;
+            color: #475569;
+            line-height: 1.6;
+            margin-top: 2px;
+            padding: 2px 4px 4px;
+        }
+
+        .toolbar-actions {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .lang-switch {
+            display: inline-flex;
+            background: #e2e8f0;
+            padding: 2px;
+            border-radius: 999px;
+        }
+
+        .lang-btn {
+            border: none;
+            background: transparent;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            cursor: pointer;
+            color: #334155;
+        }
+
+        .lang-btn.active { background: var(--primary); color: #fff; }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .summary-card {
+            background: var(--card);
+            padding: 10px 14px;
+            border-radius: 10px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            border-left: 4px solid var(--primary);
+        }
+
+        .summary-card.receivable { border-left-color: var(--success); }
+        .summary-card.payable { border-left-color: var(--danger); }
+
+        .summary-card h3 { font-size: 0.78rem; color: #64748b; margin-bottom: 2px; line-height: 1.5; }
+        .summary-card .amount { font-size: 1.12rem; font-weight: 700; line-height: 1.45; }
+        .receivable .amount { color: var(--success); }
+        .payable .amount { color: var(--danger); }
+
+        .card {
+            background: var(--card);
+            padding: 14px 16px;
+            border-radius: 12px;
+            box-shadow: 0 2px 5px rgba(15, 23, 42, 0.05);
+            margin-bottom: 14px;
+        }
+
+        .sticky-top-wrapper .card { margin-bottom: 0; }
+
+        .card h2 {
+            font-size: 1rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 6px;
+            line-height: 1.55;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+            align-items: end;
+        }
+
+        .form-group { display: flex; flex-direction: column; position: relative; min-width: 0; }
+
+        .form-group label {
+            font-size: 0.78rem;
+            margin-bottom: 4px;
+            font-weight: 600;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            line-height: 1.55;
+        }
+
+        .form-group input,
+        .form-group select {
+            padding: 7px 9px;
+            border: 1px solid var(--border);
+            border-radius: 7px;
+            font-size: 0.86rem;
+            background: #fff;
+            width: 100%;
+        }
+
+        .form-footer {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 12px;
+        }
+
+        .custom-dropdown {
+            display: none;
+            position: absolute;
+            top: calc(100% + 3px);
+            left: 0;
+            right: 0;
+            min-width: 220px;
+            background: #ffffff;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            box-shadow: 0 10px 25px rgba(15, 23, 42, 0.16);
+            max-height: 210px;
+            overflow-y: auto;
+            z-index: 1000;
+        }
+
+        .custom-dropdown.open { display: block; }
+
+        .dropdown-item {
+            padding: 7px 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            border-bottom: 1px solid #f1f5f9;
+            font-size: 0.86rem;
+        }
+
+        .dropdown-item:last-child { border-bottom: none; }
+        .dropdown-item:hover { background-color: #eff6ff; }
+
+        .dropdown-select-area {
+            flex: 1;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            min-width: 0;
+        }
+
+        .dropdown-item small { color: #64748b; font-size: 0.76rem; }
+
+        .dropdown-delete-btn {
+            border: none;
+            background: #fee2e2;
+            color: var(--danger);
+            width: 22px;
+            height: 22px;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .dropdown-delete-btn:hover { background: var(--danger); color: #fff; }
+        .dropdown-empty { padding: 8px 11px; color: #94a3b8; font-size: 0.82rem; }
+
+        .btn {
+            padding: 8px 14px;
+            border: none;
+            border-radius: 7px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: opacity 0.2s;
+            font-size: 0.86rem;
+        }
+        .btn:hover { opacity: 0.92; }
+
+        .btn-primary { background-color: var(--primary); color: white; border-radius: 50px; padding: 9px 28px; }
+        .btn-quick-repay { background-color: var(--info); color: white; border-radius: 50px; padding: 9px 24px; }
+        .btn-outline { background: #fff; color: #334155; border: 1px solid var(--border); padding: 6px 11px; font-size: 0.8rem; }
+        .btn-sm { padding: 5px 9px; font-size: 0.8rem; margin: 2px; }
+        .btn-info { background-color: var(--info); color: white; }
+        .btn-success { background-color: var(--success); color: white; }
+        .btn-danger { background-color: var(--danger); color: white; }
+        .btn-warning { background-color: var(--warning); color: white; }
+        .btn-slate { background-color: var(--slate); color: white; }
+        .btn-save-img {
+            background-color: #0f766e;
+            color: #fff;
+            padding: 5px 10px;
+            font-size: 0.78rem;
+            border-radius: 7px;
+        }
+
+        .controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+        .controls input, .controls select {
+            padding: 7px 11px;
+            border: 1px solid var(--border);
+            border-radius: 7px;
+            background: #fff;
+            font-size: 0.86rem;
+        }
+        .controls input { flex: 1; min-width: 180px; }
+
+        /* Grouped Person Accordion Cards */
+        .person-groups { display: flex; flex-direction: column; gap: 10px; }
+
+        .person-group {
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+            background: #fff;
+        }
+
+        .person-group-header {
+            width: 100%;
+            background: linear-gradient(90deg, #f8fafc 0%, #eff6ff 100%);
+            padding: 11px 14px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            text-align: left;
+        }
+
+        .person-toggle-btn {
+            border: none;
+            background: transparent;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            cursor: pointer;
+            text-align: left;
+            padding: 0;
+        }
+
+        .person-group-header:hover { background: #e0f2fe; }
+
+        .chevron {
+            font-size: 0.85rem;
+            color: var(--primary);
+            transition: transform 0.2s ease;
+        }
+
+        .person-group.collapsed .chevron { transform: rotate(-90deg); }
+        .person-group.collapsed .person-group-body { display: none; }
+
+        .person-name { font-size: 0.98rem; font-weight: 800; color: #0f172a; }
+        .person-phone { font-size: 0.8rem; color: #64748b; }
+        .person-count {
+            font-size: 0.75rem;
+            background: #dbeafe;
+            color: #1d4ed8;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-weight: 700;
+        }
+
+        .person-right-wrap {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .person-totals {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+            font-size: 0.8rem;
+            font-weight: 700;
+        }
+
+        .tot-rec { color: var(--success); background: #dcfce7; padding: 2px 8px; border-radius: 999px; }
+        .tot-pay { color: var(--danger); background: #fee2e2; padding: 2px 8px; border-radius: 999px; }
+
+        .table-responsive { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; text-align: left; }
+
+        th, td {
+            padding: 9px 10px;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.84rem;
+            vertical-align: middle;
+        }
+
+        th { background-color: #f8fafc; color: #475569; white-space: nowrap; }
+        .action-cell { white-space: nowrap; }
+
+        .badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 999px;
+            font-size: 0.74rem;
+            font-weight: 600;
+        }
+
+        .badge-receivable { background: #dcfce7; color: var(--success); }
+        .badge-payable { background: #fee2e2; color: var(--danger); }
+        .badge-paid { background: #e2e8f0; color: #475569; }
+        .badge-partial { background: #e0f2fe; color: var(--info); }
+        .badge-unpaid { background: #fef3c7; color: var(--warning); }
+
+        .paid-row { background-color: #f8fafc; opacity: 0.78; }
+        .amount-sub { font-size: 0.76rem; color: #64748b; display: block; }
+
+        .repay-history {
+            font-size: 0.74rem;
+            color: #475569;
+            margin-top: 3px;
+            padding-left: 7px;
+            border-left: 2px solid var(--info);
+        }
+
+        .empty-state { text-align: center; padding: 24px; color: #94a3b8; }
+
+        .modal-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.55);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .modal-backdrop.open { display: flex; }
+
+        .modal-card {
+            background: #fff;
+            border-radius: 14px;
+            max-width: 480px;
+            width: 100%;
+            padding: 20px;
+            box-shadow: 0 20px 45px rgba(15, 23, 42, 0.25);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 8px;
+            margin-bottom: 12px;
+        }
+
+        .modal-body p { font-size: 0.88rem; margin-bottom: 10px; color: #334155; }
+
+        .modal-meta {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 10px 12px;
+            font-size: 0.84rem;
+            margin-bottom: 12px;
+        }
+
+        .modal-field { display: flex; flex-direction: column; margin-bottom: 10px; }
+        .modal-field label { font-size: 0.82rem; font-weight: 600; margin-bottom: 4px; }
+        .modal-field input, .modal-field select {
+            padding: 8px 10px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.9rem;
+            background: #fff;
+        }
+
+        .modal-actions { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+
+        @media (max-width: 820px) {
+            .top-bar { grid-template-columns: 1fr; }
+            .top-spacer { display: none; }
+            .toolbar-actions { justify-content: center; }
+        }
+
+        @media (max-width: 680px) {
+            .summary-grid { grid-template-columns: 1fr; }
+            .sticky-top-wrapper { position: static; }
+            .splash-title { font-size: 1.15rem; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- 10-Second Animated Splash Screen -->
+<div class="splash-screen" id="splashScreen">
+    <div class="splash-orb one"></div>
+    <div class="splash-orb two"></div>
+    <div class="splash-card">
+        <button type="button" class="splash-skip" id="btnSkipSplash" onclick="dismissSplash()">ကျော်မည် (Skip)</button>
+        <div class="splash-badge">✨ Gemini AI × Debt Ledger</div>
+        <div class="splash-title" id="splashTitle">ဤ App ကို Gemini AI အကူညီဖြင့် ဖိုးထွေး (ဖားကန့်) မှ ဖန်တီးထားပါသည်</div>
+        <p class="splash-sub" id="splashSub">အကြွေးစာရင်း စီမံခန့်ခွဲမှုစနစ်ကို ပြင်ဆင်နေပါသည်...</p>
+        <div class="splash-progress-wrap">
+            <div class="splash-progress-bar" id="splashProgressBar"></div>
+        </div>
+        <div class="splash-timer" id="splashTimer">10 စက္ကန့်</div>
+    </div>
+</div>
+
+<div class="container">
+    <div class="sticky-top-wrapper">
+        <div class="top-bar">
+            <div class="top-spacer"></div>
+            <header>
+                <h1 id="appTitle">အကြွေးစာရင်း စီမံခန့်ခွဲမှုစနစ်</h1>
+                <p id="appSubtitle">ရရန်ရှိ၊ ပေးရန်ရှိနှင့် အရစ်ကျပြန်ဆပ်ငွေများကို လွယ်ကူစွာ မှတ်သားနိုင်ပါသည်</p>
+            </header>
+
+            <div class="toolbar-actions">
+                <div class="lang-switch" role="group" aria-label="Language Setting">
+                    <button type="button" class="lang-btn active" id="btnLangMy" onclick="setLanguage('my')">မြန်မာ</button>
+                    <button type="button" class="lang-btn" id="btnLangEn" onclick="setLanguage('en')">English</button>
+                </div>
+                <button type="button" class="btn btn-outline" id="btnAbout" onclick="openAboutModal()">About App</button>
+            </div>
+        </div>
+
+        <div class="summary-grid">
+            <div class="summary-card receivable">
+                <h3 id="lblTotalReceivable">ရရန်ရှိ လက်ကျန်စုစုပေါင်း</h3>
+                <div class="amount" id="totalReceivable">0 ကျပ်</div>
+            </div>
+            <div class="summary-card payable">
+                <h3 id="lblTotalPayable">ပေးရန်ရှိ လက်ကျန်စုစုပေါင်း</h3>
+                <div class="amount" id="totalPayable">0 ကျပ်</div>
+            </div>
+            <div class="summary-card">
+                <h3 id="lblNetBalance">လက်ကျန်ရှင်းတမ်း (Net Balance)</h3>
+                <div class="amount" id="netBalance">0 ကျပ်</div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2 id="lblAddTitle">စာရင်းအသစ် ထည့်သွင်းရန်</h2>
+            <form id="debtForm">
+                <div class="form-grid">
+                    <div class="form-group" id="nameGroup">
+                        <label for="name" id="lblName">အမည်</label>
+                        <input type="text" id="name" placeholder="ဦးဘ / မမြ" autocomplete="off" required>
+                        <div id="nameDropdown" class="custom-dropdown"></div>
+                    </div>
+                    <div class="form-group">
+                        <label for="phone" id="lblPhone">ဖုန်းနံပါတ်</label>
+                        <input type="text" id="phone" placeholder="ဖုန်ုးနံပါတ်(သို့)Emailထည့်ရန်">
+                    </div>
+                    <div class="form-group">
+                        <label for="type" id="lblType">အမျိုးအစား</label>
+                        <select id="type">
+                            <option value="receivable">ရရန်ရှိ (အကြွေးပေး)</option>
+                            <option value="payable">ပေးရန်ရှိ (အကြွေးယူ)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="amount" id="lblAmount">ငွေပမာဏ (ကျပ်)</label>
+                        <input type="number" id="amount" min="1" placeholder="50000" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="date" id="lblDate">ရက်စွဲ</label>
+                        <input type="date" id="date" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="note" id="lblNote">မှတ်ချက်</label>
+                        <input type="text" id="note" placeholder="ဆန်ဖိုး / ငွေချေး">
+                    </div>
+                </div>
+                <div class="form-footer">
+                    <button type="submit" class="btn btn-primary" id="btnAddRecord">+ စာရင်းထည့်မည်</button>
+                    <button type="button" class="btn btn-quick-repay" id="btnQuickRepay" onclick="openQuickRepayFromName()">ဆပ်ငွေထည့်</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2 id="lblListTitle">အကြွေးစာရင်းများ (အမည်အလိုက် စုစည်းမှု)</h2>
+        <div class="controls">
+            <input type="text" id="searchInput" placeholder="အမည် သို့မဟုတ် မှတ်ချက်ဖြင့် ရှာဖွေရန်...">
+            <select id="filterType">
+                <option value="all">အမျိုးအစားအားလုံး</option>
+                <option value="receivable">ရရန်ရှိသာ</option>
+                <option value="payable">ပေးရန်ရှိသာ</option>
+            </select>
+            <select id="filterStatus">
+                <option value="all">အခြေအနေအားလုံး</option>
+                <option value="unpaid">မရှင်းရသေး / တစ်စိတ်တစ်ပိုင်း</option>
+                <option value="paid">ရှင်းပြီး</option>
+            </select>
+        </div>
+
+        <div id="personGroupsContainer" class="person-groups"></div>
+        <div id="emptyState" class="empty-state" style="display: none;">
+            မှတ်တမ်းမရှိသေးပါ။ အပေါ်တွင် စာရင်းအသစ် ထည့်သွင်းနိုင်ပါသည်။
+        </div>
+    </div>
+</div>
+
+<!-- Edit Record Modal -->
+<div class="modal-backdrop" id="editModal" onclick="handleModalBackdrop(event, 'editModal')">
+    <div class="modal-card">
+        <div class="modal-header">
+            <h3 id="editModalTitle">စာရင်းပြင်ရန်</h3>
+            <button type="button" class="btn btn-outline" onclick="closeEditModal()">✕</button>
+        </div>
+        <form id="editForm">
+            <div class="modal-field">
+                <label for="editName" id="lblEditName">အမည်</label>
+                <input type="text" id="editName" required>
+            </div>
+            <div class="modal-field">
+                <label for="editPhone" id="lblEditPhone">ဖုန်းနံပါတ်</label>
+                <input type="text" id="editPhone">
+            </div>
+            <div class="modal-field">
+                <label for="editType" id="lblEditType">အမျိုးအစား</label>
+                <select id="editType">
+                    <option value="receivable">ရရန်ရှိ (အကြွေးပေး)</option>
+                    <option value="payable">ပေးရန်ရှိ (အကြွေးယူ)</option>
+                </select>
+            </div>
+            <div class="modal-field">
+                <label for="editAmount" id="lblEditAmount">မူလငွေပမာဏ (ကျပ်)</label>
+                <input type="number" id="editAmount" min="1" required>
+            </div>
+            <div class="modal-field">
+                <label for="editDate" id="lblEditDate">ရက်စွဲ</label>
+                <input type="date" id="editDate" required>
+            </div>
+            <div class="modal-field">
+                <label for="editNote" id="lblEditNote">မှတ်ချက်</label>
+                <input type="text" id="editNote">
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-outline" id="btnCancelEdit" onclick="closeEditModal()">မလုပ်တော့ပါ</button>
+                <button type="submit" class="btn btn-primary" id="btnSaveEdit">ပြင်ဆင်ချက်သိမ်းမည်</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Repayment Modal -->
+<div class="modal-backdrop" id="repayModal" onclick="handleModalBackdrop(event, 'repayModal')">
+    <div class="modal-card">
+        <div class="modal-header">
+            <h3 id="repayModalTitle">ပြန်ဆပ်ငွေ ထည့်ရန်</h3>
+            <button type="button" class="btn btn-outline" onclick="closeRepayModal()">✕</button>
+        </div>
+        <form id="repayForm">
+            <div class="modal-field" id="repayRecordSelectWrap" style="display: none;">
+                <label for="repayRecordSelect" id="lblRepayRecordSelect">ဆပ်မည့် စာရင်းရွေးချယ်ရန်</label>
+                <select id="repayRecordSelect" onchange="handleRepayRecordChange()"></select>
+            </div>
+            <div class="modal-meta" id="repayInfo"></div>
+            <div class="modal-field">
+                <label for="repayAmount" id="lblRepayAmount">ပြန်ဆပ်ငွေပမာဏ</label>
+                <input type="number" id="repayAmount" min="1" required>
+            </div>
+            <div class="modal-field">
+                <label for="repayDate" id="lblRepayDate">ဆပ်ငွေရက်စွဲ</label>
+                <input type="date" id="repayDate" required>
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-outline" id="btnCancelRepay" onclick="closeRepayModal()">မလုပ်တော့ပါ</button>
+                <button type="submit" class="btn btn-info" id="btnSaveRepay">သိမ်းမည်</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- About App Modal -->
+<div class="modal-backdrop" id="aboutModal" onclick="handleModalBackdrop(event, 'aboutModal')">
+    <div class="modal-card">
+        <div class="modal-header">
+            <h3 id="aboutTitle">About App</h3>
+            <button type="button" class="btn btn-outline" onclick="closeAboutModal()">✕</button>
+        </div>
+        <div class="modal-body">
+            <p id="aboutDesc">ဤ App ကို Gemini AI အကူညီဖြင့် ဖိုးထွေး (ဖားကန့်)မှဖန်တီးထားပါသည်။ ရရန်ရှိ/ပေးရန်ရှိ စာရင်းများ၊ အမည် Dropdown List နှင့် တစ်ဦးချင်းစီ ပြန်ဆပ်ငွေများကို Browser LocalStorage ထဲတွင် သိမ်းဆည်းပေးပါသည်။</p>
+            <div class="modal-meta" id="aboutMeta"></div>
+        </div>
+        <div class="modal-actions">
+            <button type="button" class="btn btn-info" id="btnExportJson" onclick="exportBackup()">Backup (JSON)</button>
+            <button type="button" class="btn btn-primary" id="btnCloseAbout" onclick="closeAboutModal()">ပိတ်မည်</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const I18N = {
+        my: {
+            pageTitle: 'အကြွေးစာရင်း စီမံခန့်ခွဲမှုစနစ်',
+            splashTitle: 'ဤ App ကို Gemini AI အကူညီဖြင့် ဖိုးထွေး(ဖားကန့်) မှ ဖန်တီးထားပါသည်',
+            splashSub: 'အကြွေးစာရင်း စီမံခန့်ခွဲမှုစနစ်ကို ပြင်ဆင်နေပါသည်...',
+            splashSkip: 'ကျော်မည် (Skip)',
+            splashTimer: (s) => `${s} စက္ကန့်`,
+            appTitle: 'အကြွေးစာရင်း စီမံခန့်ခွဲမှုစနစ်',
+            appSubtitle: 'ရရန်ရှိ၊ ပေးရန်ရှိနှင့် အရစ်ကျပြန်ဆပ်ငွေများကို လွယ်ကူစွာ မှတ်သားနိုင်ပါသည်',
+            aboutBtn: 'About App',
+            totalReceivable: 'ရရန်ရှိ လက်ကျန်စုစုပေါင်း',
+            totalPayable: 'ပေးရန်ရှိ လက်ကျန်စုစုပေါင်း',
+            netBalance: 'လက်ကျန်ရှင်းတမ်း (Net Balance)',
+            addTitle: 'စာရင်းအသစ် ထည့်သွင်းရန်',
+            nameLbl: 'အမည်',
+            namePh: 'ဦးဘ / မမြ',
+            phoneLbl: 'ဖုန်းနံပါတ်',
+            typeLbl: 'အမျိုးအစား',
+            receivableOpt: 'ရရန်ရှိ (အကြွေးပေး)',
+            payableOpt: 'ပေးရန်ရှိ (အကြွေးယူ)',
+            amountLbl: 'ငွေပမာဏ (ကျပ်)',
+            amountPh: '50000',
+            dateLbl: 'ရက်စွဲ',
+            noteLbl: 'မှတ်ချက်',
+            notePh: 'ဆန်ဖိုး / ငွေချေး',
+            addBtn: '+ စာရင်းထည့်မည်',
+            quickRepayBtn: 'ဆပ်ငွေထည့်',
+            listTitle: 'အကြွေးစာရင်းများ (အမည်အလိုက် စုစည်းမှု)',
+            searchPh: 'အမည် သို့မဟုတ် မှတ်ချက်ဖြင့် ရှာဖွေရန်...',
+            filterTypeAll: 'အမျိုးအစားအားလုံး',
+            filterReceivable: 'ရရန်ရှိသာ',
+            filterPayable: 'ပေးရန်ရှိသာ',
+            filterStatusAll: 'အခြေအနေအားလုံး',
+            filterUnpaid: 'မရှင်းရသေး / တစ်စိတ်တစ်ပိုင်း',
+            filterPaid: 'ရှင်းပြီး',
+            thDate: 'ရက်စွဲ',
+            thNote: 'အကြောင်းအရာ',
+            thType: 'အမျိုးအစား',
+            thAmount: 'ငွေစာရင်း (မူလ / ဆပ်ပြီး / လက်ကျန်)',
+            thStatus: 'အခြေအနေ',
+            thAction: 'လုပ်ဆောင်ချက်',
+            recordsSuffix: (n) => `${n} ခု`,
+            btnSaveImg: 'ပုံသိမ်း',
+            emptyState: 'မှတ်တမ်းမရှိသေးပါ။ အပေါ်တွင် စာရင်းအသစ် ထည့်သွင်းနိုင်ပါသည်။',
+            currency: 'ကျပ်',
+            badgeReceivable: 'ရရန်ရှိ',
+            badgePayable: 'ပေးရန်ရှိ',
+            badgePaid: 'ရှင်းပြီး',
+            badgePartial: 'တစ်စိတ်တစ်ပိုင်း',
+            badgeUnpaid: 'မရှင်းရသေး',
+            orig: 'မူလ',
+            paid: 'ဆပ်ပြီး',
+            rem: 'လက်ကျန်',
+            btnRepay: 'ဆပ်ငွေထည့်',
+            btnEdit: 'ပြင်မည်',
+            btnReopen: 'ပြန်ဖွင့်',
+            btnSettle: 'အကုန်ရှင်း',
+            btnDelete: 'ဖျက်',
+            newNameHint: (v) => `"${v}" သည် အမည်သစ်အဖြစ် မှတ်တမ်းတင်ပါမည်`,
+            noSavedNames: 'မှတ်တမ်းရှိသော အမည်မရှိသေးပါ',
+            confirmDeleteName: (name) => `Dropdown စာရင်းထဲမှ "${name}" ကို ဖျက်ရန် သေချာပါသလား?`,
+            editModalTitle: 'စာရင်းပြင်ရန်',
+            lblEditName: 'အမည်',
+            lblEditPhone: 'ဖုန်းနံပါတ်',
+            lblEditType: 'အမျိုးအစား',
+            lblEditAmount: 'မူလငွေပမာဏ (ကျပ်)',
+            lblEditDate: 'ရက်စွဲ',
+            lblEditNote: 'မှတ်ချက်',
+            btnCancelEdit: 'မလုပ်တော့ပါ',
+            btnSaveEdit: 'ပြင်ဆင်ချက်သိမ်းမည်',
+            editLessThanPaid: (paid) => `မူလငွေပမာဏသည် ဆပ်ပြီးသားငွေ (${paid}) ထက် နည်း၍မရပါ။`,
+            repayModalTitle: 'ပြန်ဆပ်ငွေ ထည့်ရန်',
+            lblRepayRecordSelect: 'ဆပ်မည့် စာရင်းရွေးချယ်ရန်',
+            lblRepayAmount: 'ပြန်ဆပ်ငွေပမာဏ',
+            lblRepayDate: 'ဆပ်ငွေရက်စွဲ',
+            btnCancelRepay: 'မလုပ်တော့ပါ',
+            btnSaveRepay: 'သိမ်းမည်',
+            repayInfo: (name, rem) => `<strong>အမည်:</strong> ${name}<br><strong>လက်ကျန်ငွေ:</strong> ${rem}`,
+            noNameSelected: 'ကျေးဇူးပြု၍ အပေါ်ရှိ အမည်ကွက်တွင် အမည်ရွေးချယ်ပါ။',
+            noUnpaidForName: (name) => `"${name}" အတွက် လက်ကျန်ဆပ်ရန် အကြွေးမရှိတော့ပါ။`,
+            invalidAmount: 'ကျေးဇူးပြု၍ မှန်ကန်သော ငွေပမာဏကို ရိုက်ထည့်ပါ။',
+            overAmount: 'ပြန်ဆပ်ငွေသည် လက်ကျန်ငွေထက် ပိုများနေပါသည်။',
+            invalidDate: 'ကျေးဇူးပြု၍ ဆပ်ငွေရက်စွဲကို ရွေးချယ်ပါ။',
+            confirmDelete: 'ဤစာရင်းကို ဖျက်ရန် သေချာပါသလား?',
+            aboutTitle: 'About App',
+            aboutDesc: 'ဤ App ကို Gemini AI အကူညီဖြင့် ဖိုးထွေး (ဖားကန့်) မှ ဖန်တီးထားပါသည်။ ရရန်ရှိ/ပေးရန်ရှိ စာရင်းများ၊ အမည် Dropdown List နှင့် တစ်ဦးချင်းစီ ပြန်ဆပ်ငွေများကို Browser LocalStorage ထဲတွင် သိမ်းဆည်းပေးပါသည်။',
+            closeBtn: 'ပိတ်မည်',
+            metaVersion: 'ဗားရှင်း',
+            metaCreator: 'ဖန်တီးသူ',
+            metaCreatorVal: 'ဖိုးထွေး (ဖားကန့်) · Gemini AI',
+            metaRecords: 'စုစုပေါင်း မှတ်တမ်း',
+            metaPeople: 'မှတ်ပုံတင်ထားသော အမည်များ',
+            metaStorage: 'သိုလှောင်မှု'
+        },
+        en: {
+            pageTitle: 'Debt Ledger Management System',
+            splashTitle: 'This App was created in Hpakant by Phoe Htwe with Gemini AI assistance',
+            splashSub: 'Preparing Debt Ledger Manager...',
+            splashSkip: 'Skip',
+            splashTimer: (s) => `${s}s`,
+            appTitle: 'Debt Ledger Manager',
+            appSubtitle: 'Track receivables, payables, and partial repayments easily',
+            aboutBtn: 'About App',
+            totalReceivable: 'Total Receivable Balance',
+            totalPayable: 'Total Payable Balance',
+            netBalance: 'Net Balance',
+            addTitle: 'Add New Record',
+            nameLbl: 'Name',
+            namePh: 'U Ba / Ma Mya',
+            phoneLbl: 'Phone',
+            typeLbl: 'Type',
+            receivableOpt: 'Receivable (Lent)',
+            payableOpt: 'Payable (Borrowed)',
+            amountLbl: 'Amount (MMK)',
+            amountPh: '50000',
+            dateLbl: 'Date',
+            noteLbl: 'Note',
+            notePh: 'Rice / Loan',
+            addBtn: '+ Add Record',
+            quickRepayBtn: 'Add Payment',
+            listTitle: 'Debt Records (Grouped by Name)',
+            searchPh: 'Search by name, phone, or note...',
+            filterTypeAll: 'All Types',
+            filterReceivable: 'Receivable Only',
+            filterPayable: 'Payable Only',
+            filterStatusAll: 'All Status',
+            filterUnpaid: 'Unpaid / Partial',
+            filterPaid: 'Settled',
+            thDate: 'Date',
+            thNote: 'Note',
+            thType: 'Type',
+            thAmount: 'Ledger (Original / Paid / Due)',
+            thStatus: 'Status',
+            thAction: 'Actions',
+            recordsSuffix: (n) => `${n} items`,
+            btnSaveImg: 'Save PNG',
+            emptyState: 'No records yet. Add a new record above.',
+            currency: 'MMK',
+            badgeReceivable: 'Receivable',
+            badgePayable: 'Payable',
+            badgePaid: 'Settled',
+            badgePartial: 'Partial',
+            badgeUnpaid: 'Unpaid',
+            orig: 'Original',
+            paid: 'Paid',
+            rem: 'Due',
+            btnRepay: 'Add Payment',
+            btnEdit: 'Edit',
+            btnReopen: 'Reopen',
+            btnSettle: 'Settle All',
+            btnDelete: 'Delete',
+            newNameHint: (v) => `"${v}" will be saved as a new name`,
+            noSavedNames: 'No saved names yet',
+            confirmDeleteName: (name) => `Remove "${name}" from the dropdown list?`,
+            editModalTitle: 'Edit Record',
+            lblEditName: 'Name',
+            lblEditPhone: 'Phone',
+            lblEditType: 'Type',
+            lblEditAmount: 'Original Amount (MMK)',
+            lblEditDate: 'Date',
+            lblEditNote: 'Note',
+            btnCancelEdit: 'Cancel',
+            btnSaveEdit: 'Save Changes',
+            editLessThanPaid: (paid) => `Original amount cannot be less than already paid amount (${paid}).`,
+            repayModalTitle: 'Add Repayment',
+            lblRepayRecordSelect: 'Select Record to Repay',
+            lblRepayAmount: 'Repayment Amount',
+            lblRepayDate: 'Repayment Date',
+            btnCancelRepay: 'Cancel',
+            btnSaveRepay: 'Save Payment',
+            repayInfo: (name, rem) => `<strong>Name:</strong> ${name}<br><strong>Remaining:</strong> ${rem}`,
+            noNameSelected: 'Please select a name in the Name field above first.',
+            noUnpaidForName: (name) => `No remaining unpaid debts found for "${name}".`,
+            invalidAmount: 'Please enter a valid amount.',
+            overAmount: 'Repayment cannot exceed remaining balance.',
+            invalidDate: 'Please select a repayment date.',
+            confirmDelete: 'Are you sure you want to delete this record?',
+            aboutTitle: 'About App',
+            aboutDesc: 'This App was created in Hpakant by Phoe Htwe with Gemini AI assistance. It stores receivables, payables, name dropdown suggestions, and partial repayment history locally in Browser LocalStorage.',
+            closeBtn: 'Close',
+            metaVersion: 'Version',
+            metaCreator: 'Creator',
+            metaCreatorVal: 'Phoe Htwe (Hpakant) · Gemini AI',
+            metaRecords: 'Total Records',
+            metaPeople: 'Saved Names',
+            metaStorage: 'Storage'
+        }
+    };
+
+    let currentLang = localStorage.getItem('myanmar_debt_lang') || 'my';
+    document.getElementById('date').valueAsDate = new Date();
+
+    let debts = JSON.parse(localStorage.getItem('myanmar_debt_records')) || [];
+    let savedPeople = JSON.parse(localStorage.getItem('myanmar_debt_people')) || {};
+    let deletedPeople = JSON.parse(localStorage.getItem('myanmar_debt_deleted_people')) || [];
+    let collapsedGroups = JSON.parse(localStorage.getItem('myanmar_debt_collapsed_groups')) || {};
+    let activeRepayId = null;
+    let activeEditId = null;
+    let latestGroupsCache = new Map();
+
+    /* 10s Splash Controller */
+    const SPLASH_DURATION_MS = 10000;
+    const splashStartTime = Date.now();
+    let splashInterval = null;
+    let remainingSeconds = 10;
+
+    function updateSplashTimerLabel() {
+        const timerEl = document.getElementById('splashTimer');
+        if (timerEl) timerEl.textContent = t().splashTimer(remainingSeconds);
+    }
+
+    function dismissSplash() {
+        if (splashInterval) { clearInterval(splashInterval); splashInterval = null; }
+        const splash = document.getElementById('splashScreen');
+        if (splash) splash.classList.add('hide');
+    }
+
+    function startSplashCountdown() {
+        const bar = document.getElementById('splashProgressBar');
+        updateSplashTimerLabel();
+        splashInterval = setInterval(() => {
+            const elapsed = Date.now() - splashStartTime;
+            const leftMs = Math.max(0, SPLASH_DURATION_MS - elapsed);
+            remainingSeconds = Math.max(1, Math.ceil(leftMs / 1000));
+            updateSplashTimerLabel();
+            if (bar) bar.style.width = `${(leftMs / SPLASH_DURATION_MS) * 100}%`;
+            if (leftMs <= 0) dismissSplash();
+        }, 120);
+    }
+
+    debts = debts.map(item => ({
+        ...item,
+        paidAmount: item.paidAmount !== undefined ? item.paidAmount : (item.paid ? Number(item.amount) : 0),
+        repayments: Array.isArray(item.repayments) ? item.repayments : []
+    }));
+
+    const debtForm = document.getElementById('debtForm');
+    const nameGroup = document.getElementById('nameGroup');
+    const nameInput = document.getElementById('name');
+    const phoneInput = document.getElementById('phone');
+    const nameDropdown = document.getElementById('nameDropdown');
+    const personGroupsContainer = document.getElementById('personGroupsContainer');
+    const emptyState = document.getElementById('emptyState');
+    const searchInput = document.getElementById('searchInput');
+    const filterType = document.getElementById('filterType');
+    const filterStatus = document.getElementById('filterStatus');
+    const repayForm = document.getElementById('repayForm');
+    const repayRecordSelectWrap = document.getElementById('repayRecordSelectWrap');
+    const repayRecordSelect = document.getElementById('repayRecordSelect');
+    const editForm = document.getElementById('editForm');
+
+    function t() { return I18N[currentLang] || I18N.my; }
+
+    function formatCurrency(num) {
+        return Number(num).toLocaleString('en-US') + ' ' + t().currency;
+    }
+
+    function saveData() {
+        localStorage.setItem('myanmar_debt_records', JSON.stringify(debts));
+        localStorage.setItem('myanmar_debt_people', JSON.stringify(savedPeople));
+        localStorage.setItem('myanmar_debt_deleted_people', JSON.stringify(deletedPeople));
+        localStorage.setItem('myanmar_debt_collapsed_groups', JSON.stringify(collapsedGroups));
+    }
+
+    function toggleGroupCollapse(groupKey) {
+        collapsedGroups[groupKey] = !collapsedGroups[groupKey];
+        saveData();
+        renderTable();
+    }
+
+    function savePersonSummaryImage(groupKey) {
+        const group = latestGroupsCache.get(groupKey);
+        if (!group) return;
+
+        const trText = t();
+        const sortedItems = [...group.items].sort((a, b) => String(b.date).localeCompare(String(a.date)));
+
+        let recDue = 0;
+        let payDue = 0;
+        sortedItems.forEach(item => {
+            const rem = Math.max(0, Number(item.amount) - Number(item.paidAmount));
+            if (rem > 0) {
+                if (item.type === 'receivable') recDue += rem;
+                else payDue += rem;
+            }
+        });
+        const netDue = recDue - payDue;
+
+        const canvasWidth = 920;
+        const rowHeight = 64;
+        const headerHeight = 195;
+        const footerHeight = 56;
+        const canvasHeight = headerHeight + sortedItems.length * rowHeight + footerHeight;
+
+        const canvas = document.createElement('canvas');
+        const scale = 2;
+        canvas.width = canvasWidth * scale;
+        canvas.height = canvasHeight * scale;
+        const ctx = canvas.getContext('2d');
+        ctx.scale(scale, scale);
+
+        // Background
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillRect(0, 0, canvasWidth, canvasHeight);
+
+        // Top Banner
+        const grad = ctx.createLinearGradient(0, 0, canvasWidth, 0);
+        grad.addColorStop(0, '#1d4ed8');
+        grad.addColorStop(1, '#0284c7');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, canvasWidth, 102);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '800 28px "Noto Sans Myanmar", "Padauk", sans-serif';
+        ctx.fillText(`${group.name} — ${trText.appTitle}`, 28, 46);
+
+        ctx.fillStyle = '#e0f2fe';
+        ctx.font = '600 16px "Noto Sans Myanmar", "Padauk", sans-serif';
+        ctx.fillText(`${trText.phoneLbl}: ${group.phone || '-'}   |   ${trText.recordsSuffix(sortedItems.length)}`, 28, 80);
+
+        // Summary Strip
+        const cards = [
+            { label: trText.badgeReceivable, val: formatCurrency(recDue), color: '#16a34a', bg: '#dcfce7' },
+            { label: trText.badgePayable, val: formatCurrency(payDue), color: '#dc2626', bg: '#fee2e2' },
+            { label: trText.netBalance, val: (netDue >= 0 ? '+' : '') + formatCurrency(netDue), color: netDue >= 0 ? '#16a34a' : '#dc2626', bg: '#eff6ff' }
+        ];
+
+        cards.forEach((c, idx) => {
+            const x = 28 + idx * 294;
+            const y = 116;
+            ctx.fillStyle = c.bg;
+            ctx.fillRect(x, y, 276, 62);
+            ctx.fillStyle = '#475569';
+            ctx.font = '700 13px "Noto Sans Myanmar", "Padauk", sans-serif';
+            ctx.fillText(c.label, x + 14, y + 22);
+            ctx.fillStyle = c.color;
+            ctx.font = '800 19px "Noto Sans Myanmar", "Padauk", sans-serif';
+            ctx.fillText(c.val, x + 14, y + 49);
+        });
+
+        // Rows
+        sortedItems.forEach((item, i) => {
+            const y = headerHeight + i * rowHeight;
+            ctx.fillStyle = i % 2 === 0 ? '#ffffff' : '#f1f5f9';
+            ctx.fillRect(28, y, canvasWidth - 56, rowHeight - 6);
+
+            const total = Number(item.amount);
+            const paidAmt = Number(item.paidAmount);
+            const rem = Math.max(0, total - paidAmt);
+            const typeText = item.type === 'receivable' ? trText.badgeReceivable : trText.badgePayable;
+            const statusText = rem === 0 ? trText.badgePaid : (paidAmt > 0 ? trText.badgePartial : trText.badgeUnpaid);
+
+            ctx.fillStyle = '#0f172a';
+            ctx.font = '700 15px "Noto Sans Myanmar", "Padauk", sans-serif';
+            ctx.fillText(`${item.date}  |  ${typeText}  |  ${statusText}`, 42, y + 24);
+
+            ctx.fillStyle = '#475569';
+            ctx.font = '400 14px "Noto Sans Myanmar", "Padauk", sans-serif';
+            ctx.fillText(`${item.note || '-'}`, 42, y + 47);
+
+            ctx.fillStyle = rem > 0 ? '#dc2626' : '#16a34a';
+            ctx.font = '800 16px "Noto Sans Myanmar", "Padauk", sans-serif';
+            ctx.textAlign = 'right';
+            ctx.fillText(`${trText.rem}: ${formatCurrency(rem)}`, canvasWidth - 42, y + 26);
+
+            ctx.fillStyle = '#64748b';
+            ctx.font = '400 13px "Noto Sans Myanmar", "Padauk", sans-serif';
+            ctx.fillText(`${trText.orig}: ${Number(total).toLocaleString('en-US')} / ${trText.paid}: ${Number(paidAmt).toLocaleString('en-US')}`, canvasWidth - 42, y + 47);
+            ctx.textAlign = 'left';
+        });
+
+        // Footer
+        ctx.fillStyle = '#64748b';
+        ctx.font = '600 13px "Noto Sans Myanmar", "Padauk", sans-serif';
+        ctx.fillText(`${trText.metaCreatorVal}  ·  ${new Date().toISOString().slice(0, 10)}`, 28, canvasHeight - 20);
+
+        const safeName = group.name.replace(/[^\w\u1000-\u109F-]+/g, '_') || 'summary';
+        const link = document.createElement('a');
+        link.download = `${safeName}-summary-${new Date().toISOString().slice(0, 10)}.png`;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+    }
+
+    function setLanguage(lang) {
+        currentLang = lang;
+        localStorage.setItem('myanmar_debt_lang', lang);
+        document.documentElement.lang = lang;
+
+        document.getElementById('btnLangMy').classList.toggle('active', lang === 'my');
+        document.getElementById('btnLangEn').classList.toggle('active', lang === 'en');
+
+        const tr = t();
+        document.title = tr.pageTitle;
+        document.getElementById('splashTitle').textContent = tr.splashTitle;
+        document.getElementById('splashSub').textContent = tr.splashSub;
+        document.getElementById('btnSkipSplash').textContent = tr.splashSkip;
+        updateSplashTimerLabel();
+
+        document.getElementById('appTitle').textContent = tr.appTitle;
+        document.getElementById('appSubtitle').textContent = tr.appSubtitle;
+        document.getElementById('btnAbout').textContent = tr.aboutBtn;
+        document.getElementById('lblTotalReceivable').textContent = tr.totalReceivable;
+        document.getElementById('lblTotalPayable').textContent = tr.totalPayable;
+        document.getElementById('lblNetBalance').textContent = tr.netBalance;
+        document.getElementById('lblAddTitle').textContent = tr.addTitle;
+        document.getElementById('lblName').textContent = tr.nameLbl;
+        nameInput.placeholder = tr.namePh;
+        document.getElementById('lblPhone').textContent = tr.phoneLbl;
+        document.getElementById('lblType').textContent = tr.typeLbl;
+
+        const typeSelect = document.getElementById('type');
+        typeSelect.options[0].text = tr.receivableOpt;
+        typeSelect.options[1].text = tr.payableOpt;
+
+        document.getElementById('lblAmount').textContent = tr.amountLbl;
+        document.getElementById('amount').placeholder = tr.amountPh;
+        document.getElementById('lblDate').textContent = tr.dateLbl;
+        document.getElementById('lblNote').textContent = tr.noteLbl;
+        document.getElementById('note').placeholder = tr.notePh;
+        document.getElementById('btnAddRecord').textContent = tr.addBtn;
+        document.getElementById('btnQuickRepay').textContent = tr.quickRepayBtn;
+        document.getElementById('lblListTitle').textContent = tr.listTitle;
+        searchInput.placeholder = tr.searchPh;
+
+        filterType.options[0].text = tr.filterTypeAll;
+        filterType.options[1].text = tr.filterReceivable;
+        filterType.options[2].text = tr.filterPayable;
+
+        filterStatus.options[0].text = tr.filterStatusAll;
+        filterStatus.options[1].text = tr.filterUnpaid;
+        filterStatus.options[2].text = tr.filterPaid;
+
+        emptyState.textContent = tr.emptyState;
+
+        document.getElementById('editModalTitle').textContent = tr.editModalTitle;
+        document.getElementById('lblEditName').textContent = tr.lblEditName;
+        document.getElementById('lblEditPhone').textContent = tr.lblEditPhone;
+        document.getElementById('lblEditType').textContent = tr.lblEditType;
+        const editTypeSelect = document.getElementById('editType');
+        editTypeSelect.options[0].text = tr.receivableOpt;
+        editTypeSelect.options[1].text = tr.payableOpt;
+        document.getElementById('lblEditAmount').textContent = tr.lblEditAmount;
+        document.getElementById('lblEditDate').textContent = tr.lblEditDate;
+        document.getElementById('lblEditNote').textContent = tr.lblEditNote;
+        document.getElementById('btnCancelEdit').textContent = tr.btnCancelEdit;
+        document.getElementById('btnSaveEdit').textContent = tr.btnSaveEdit;
+
+        document.getElementById('repayModalTitle').textContent = tr.repayModalTitle;
+        document.getElementById('lblRepayRecordSelect').textContent = tr.lblRepayRecordSelect;
+        document.getElementById('lblRepayAmount').textContent = tr.lblRepayAmount;
+        document.getElementById('lblRepayDate').textContent = tr.lblRepayDate;
+        document.getElementById('btnCancelRepay').textContent = tr.btnCancelRepay;
+        document.getElementById('btnSaveRepay').textContent = tr.btnSaveRepay;
+
+        document.getElementById('aboutTitle').textContent = tr.aboutTitle;
+        document.getElementById('aboutDesc').textContent = tr.aboutDesc;
+        document.getElementById('btnCloseAbout').textContent = tr.closeBtn;
+
+        renderTable();
+    }
+
+    function syncPeople() {
+        debts.forEach(d => {
+            if (!savedPeople[d.name] && !deletedPeople.includes(d.name)) {
+                savedPeople[d.name] = d.phone || '';
+            }
+        });
+    }
+
+    function deleteSavedPerson(personName, event) {
+        event.stopPropagation();
+        if (!confirm(t().confirmDeleteName(personName))) return;
+
+        delete savedPeople[personName];
+        if (!deletedPeople.includes(personName)) deletedPeople.push(personName);
+        if (nameInput.value.trim() === personName) nameInput.value = '';
+        saveData();
+        renderNameDropdown(nameInput.value);
+    }
+
+    function renderNameDropdown(filterText = '') {
+        syncPeople();
+        const query = filterText.trim().toLowerCase();
+        const names = Object.keys(savedPeople)
+            .sort()
+            .filter(personName => personName.toLowerCase().includes(query));
+
+        nameDropdown.innerHTML = '';
+
+        if (names.length === 0) {
+            const empty = document.createElement('div');
+            empty.className = 'dropdown-empty';
+            empty.textContent = query ? t().newNameHint(filterText) : t().noSavedNames;
+            nameDropdown.appendChild(empty);
+            return;
+        }
+
+        names.forEach(personName => {
+            const item = document.createElement('div');
+            item.className = 'dropdown-item';
+            const phone = savedPeople[personName] || '';
+
+            const selectArea = document.createElement('div');
+            selectArea.className = 'dropdown-select-area';
+            selectArea.innerHTML = `<span>${personName}</span><small>${phone || '-'}</small>`;
+            selectArea.addEventListener('click', () => {
+                nameInput.value = personName;
+                if (phone) phoneInput.value = phone;
+                nameDropdown.classList.remove('open');
+            });
+
+            const delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.className = 'dropdown-delete-btn';
+            delBtn.title = t().btnDelete;
+            delBtn.textContent = '✕';
+            delBtn.addEventListener('click', (e) => deleteSavedPerson(personName, e));
+
+            item.appendChild(selectArea);
+            item.appendChild(delBtn);
+            nameDropdown.appendChild(item);
+        });
+    }
+
+    nameInput.addEventListener('focus', () => {
+        renderNameDropdown(nameInput.value);
+        nameDropdown.classList.add('open');
+    });
+
+    nameInput.addEventListener('input', () => {
+        renderNameDropdown(nameInput.value);
+        nameDropdown.classList.add('open');
+        const val = nameInput.value.trim();
+        if (savedPeople[val] && !phoneInput.value) phoneInput.value = savedPeople[val];
+    });
+
+    document.addEventListener('click', (e) => {
+        if (!nameGroup.contains(e.target)) nameDropdown.classList.remove('open');
+    });
+
+    function updateSummary() {
+        let totalReceivable = 0;
+        let totalPayable = 0;
+
+        debts.forEach(item => {
+            const remaining = Math.max(0, Number(item.amount) - Number(item.paidAmount));
+            if (remaining > 0) {
+                if (item.type === 'receivable') totalReceivable += remaining;
+                else totalPayable += remaining;
+            }
+        });
+
+        const netBalance = totalReceivable - totalPayable;
+
+        document.getElementById('totalReceivable').textContent = formatCurrency(totalReceivable);
+        document.getElementById('totalPayable').textContent = formatCurrency(totalPayable);
+
+        const netEl = document.getElementById('netBalance');
+        netEl.textContent = (netBalance >= 0 ? '+' : '') + formatCurrency(netBalance);
+        netEl.style.color = netBalance >= 0 ? 'var(--success)' : 'var(--danger)';
+    }
+
+    function renderTable() {
+        const trText = t();
+        const searchText = searchInput.value.trim().toLowerCase();
+        const typeVal = filterType.value;
+        const statusVal = filterStatus.value;
+        const hasActiveFilter = Boolean(searchText) || typeVal !== 'all' || statusVal !== 'all';
+
+        const filtered = debts.filter(item => {
+            const remaining = Math.max(0, Number(item.amount) - Number(item.paidAmount));
+            const isPaid = remaining === 0;
+            const matchSearch = item.name.toLowerCase().includes(searchText) ||
+                                (item.note && item.note.toLowerCase().includes(searchText)) ||
+                                (item.phone && item.phone.includes(searchText));
+            const matchType = typeVal === 'all' || item.type === typeVal;
+            const matchStatus = statusVal === 'all' ||
+                                (statusVal === 'paid' && isPaid) ||
+                                (statusVal === 'unpaid' && !isPaid);
+            return matchSearch && matchType && matchStatus;
+        });
+
+        personGroupsContainer.innerHTML = '';
+        latestGroupsCache = new Map();
+
+        if (filtered.length === 0) {
+            emptyState.style.display = 'block';
+        } else {
+            emptyState.style.display = 'none';
+
+            const groupMap = new Map();
+            filtered.forEach(item => {
+                const key = item.name.trim() || '-';
+                if (!groupMap.has(key)) {
+                    groupMap.set(key, { name: key, phone: item.phone || '', items: [] });
+                }
+                const g = groupMap.get(key);
+                if (!g.phone && item.phone) g.phone = item.phone;
+                g.items.push(item);
+            });
+
+            latestGroupsCache = groupMap;
+
+            groupMap.forEach((group, key) => {
+                const sortedItems = [...group.items].sort((a, b) => String(b.date).localeCompare(String(a.date)));
+
+                let groupRecDue = 0;
+                let groupPayDue = 0;
+                sortedItems.forEach(item => {
+                    const rem = Math.max(0, Number(item.amount) - Number(item.paidAmount));
+                    if (rem > 0) {
+                        if (item.type === 'receivable') groupRecDue += rem;
+                        else groupPayDue += rem;
+                    }
+                });
+
+                const isCollapsed = !hasActiveFilter && Boolean(collapsedGroups[key]);
+                const groupEl = document.createElement('div');
+                groupEl.className = 'person-group' + (isCollapsed ? ' collapsed' : '');
+
+                const totalsHtml = [
+                    groupRecDue > 0 ? `<span class="tot-rec">${trText.badgeReceivable}: ${formatCurrency(groupRecDue)}</span>` : '',
+                    groupPayDue > 0 ? `<span class="tot-pay">${trText.badgePayable}: ${formatCurrency(groupPayDue)}</span>` : ''
+                ].join('');
+
+                const rowsHtml = sortedItems.map(item => {
+                    const total = Number(item.amount);
+                    const paidAmt = Number(item.paidAmount);
+                    const remaining = Math.max(0, total - paidAmt);
+                    const isPaid = remaining === 0;
+
+                    const typeBadge = item.type === 'receivable'
+                        ? `<span class="badge badge-receivable">${trText.badgeReceivable}</span>`
+                        : `<span class="badge badge-payable">${trText.badgePayable}</span>`;
+
+                    let statusBadge = '';
+                    if (isPaid) statusBadge = `<span class="badge badge-paid">${trText.badgePaid}</span>`;
+                    else if (paidAmt > 0) statusBadge = `<span class="badge badge-partial">${trText.badgePartial}</span>`;
+                    else statusBadge = `<span class="badge badge-unpaid">${trText.badgeUnpaid}</span>`;
+
+                    let historyHtml = '';
+                    if (item.repayments && item.repayments.length > 0) {
+                        const sortedRepays = [...item.repayments].sort((a, b) => String(a.date).localeCompare(String(b.date)));
+                        historyHtml = `<div class="repay-history">` +
+                            sortedRepays.map(r => `${r.date}: +${Number(r.amount).toLocaleString('en-US')}`).join('<br>') +
+                            `</div>`;
+                    }
+
+                    return `
+                        <tr class="${isPaid ? 'paid-row' : ''}">
+                            <td><strong>${item.date}</strong></td>
+                            <td>${item.note || '-'}${historyHtml}</td>
+                            <td>${typeBadge}</td>
+                            <td>
+                                <span class="amount-sub">${trText.orig}: ${formatCurrency(total)}</span>
+                                <span class="amount-sub" style="color: var(--info);">${trText.paid}: ${formatCurrency(paidAmt)}</span>
+                                <strong style="color: ${remaining > 0 ? 'var(--danger)' : 'var(--success)'};">${trText.rem}: ${formatCurrency(remaining)}</strong>
+                            </td>
+                            <td>${statusBadge}</td>
+                            <td class="action-cell">
+                                ${!isPaid ? `<button class="btn btn-sm btn-info" onclick="openRepayModal(${item.id})">${trText.btnRepay}</button>` : ''}
+                                <button class="btn btn-sm ${isPaid ? 'btn-warning' : 'btn-success'}" onclick="togglePaid(${item.id})">
+                                    ${isPaid ? trText.btnReopen : trText.btnSettle}
+                                </button>
+                                <button class="btn btn-sm btn-slate" onclick="openEditModal(${item.id})">${trText.btnEdit}</button>
+                                <button class="btn btn-sm btn-danger" onclick="deleteRecord(${item.id})">${trText.btnDelete}</button>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+
+                groupEl.innerHTML = `
+                    <div class="person-group-header">
+                        <button type="button" class="person-toggle-btn">
+                            <span class="chevron">▼</span>
+                            <span class="person-name">${group.name}</span>
+                            <span class="person-phone">${group.phone || '-'}</span>
+                            <span class="person-count">${trText.recordsSuffix(sortedItems.length)}</span>
+                        </button>
+                        <div class="person-right-wrap">
+                            <div class="person-totals">${totalsHtml}</div>
+                            <button type="button" class="btn btn-save-img">🖼 ${trText.btnSaveImg}</button>
+                        </div>
+                    </div>
+                    <div class="person-group-body table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>${trText.thDate}</th>
+                                    <th>${trText.thNote}</th>
+                                    <th>${trText.thType}</th>
+                                    <th>${trText.thAmount}</th>
+                                    <th>${trText.thStatus}</th>
+                                    <th>${trText.thAction}</th>
+                                </tr>
+                            </thead>
+                            <tbody>${rowsHtml}</tbody>
+                        </table>
+                    </div>
+                `;
+
+                groupEl.querySelector('.person-toggle-btn').addEventListener('click', () => toggleGroupCollapse(key));
+                groupEl.querySelector('.btn-save-img').addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    savePersonSummaryImage(key);
+                });
+
+                personGroupsContainer.appendChild(groupEl);
+            });
+        }
+
+        renderNameDropdown(nameInput.value);
+        updateSummary();
+    }
+
+    debtForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        const personName = nameInput.value.trim();
+        const personPhone = phoneInput.value.trim();
+        if (personName) {
+            deletedPeople = deletedPeople.filter(n => n !== personName);
+            savedPeople[personName] = personPhone || savedPeople[personName] || '';
+        }
+
+        const newRecord = {
+            id: Date.now(),
+            name: personName,
+            phone: personPhone,
+            type: document.getElementById('type').value,
+            amount: Number(document.getElementById('amount').value),
+            paidAmount: 0,
+            repayments: [],
+            date: document.getElementById('date').value,
+            note: document.getElementById('note').value.trim(),
+            paid: false
+        };
+
+        debts.unshift(newRecord);
+        collapsedGroups[personName] = false;
+        saveData();
+        renderTable();
+        debtForm.reset();
+        nameDropdown.classList.remove('open');
+        document.getElementById('date').valueAsDate = new Date();
+    });
+
+    function openEditModal(id) {
+        const item = debts.find(d => d.id === id);
+        if (!item) return;
+
+        activeEditId = id;
+        document.getElementById('editName').value = item.name || '';
+        document.getElementById('editPhone').value = item.phone || '';
+        document.getElementById('editType').value = item.type || 'receivable';
+        document.getElementById('editAmount').value = Number(item.amount);
+        document.getElementById('editDate').value = item.date || new Date().toISOString().split('T')[0];
+        document.getElementById('editNote').value = item.note || '';
+
+        document.getElementById('editModal').classList.add('open');
+        document.getElementById('editName').focus();
+    }
+
+    function closeEditModal() {
+        activeEditId = null;
+        document.getElementById('editModal').classList.remove('open');
+    }
+
+    editForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        if (activeEditId === null) return;
+
+        const item = debts.find(d => d.id === activeEditId);
+        if (!item) return;
+
+        const newName = document.getElementById('editName').value.trim();
+        const newPhone = document.getElementById('editPhone').value.trim();
+        const newType = document.getElementById('editType').value;
+        const newAmount = Number(document.getElementById('editAmount').value);
+        const newDate = document.getElementById('editDate').value;
+        const newNote = document.getElementById('editNote').value.trim();
+
+        if (!newName) return;
+        if (isNaN(newAmount) || newAmount <= 0) return alert(t().invalidAmount);
+        if (newAmount < Number(item.paidAmount)) return alert(t().editLessThanPaid(formatCurrency(item.paidAmount)));
+        if (!newDate) return alert(t().invalidDate);
+
+        item.name = newName;
+        item.phone = newPhone;
+        item.type = newType;
+        item.amount = newAmount;
+        item.date = newDate;
+        item.note = newNote;
+        item.paid = Number(item.paidAmount) >= newAmount;
+
+        deletedPeople = deletedPeople.filter(n => n !== newName);
+        savedPeople[newName] = newPhone || savedPeople[newName] || '';
+
+        saveData();
+        closeEditModal();
+        renderTable();
+    });
+
+    function openQuickRepayFromName() {
+        const selectedName = nameInput.value.trim();
+        if (!selectedName) {
+            alert(t().noNameSelected);
+            nameInput.focus();
+            return;
+        }
+
+        const matches = debts.filter(d => {
+            const rem = Math.max(0, Number(d.amount) - Number(d.paidAmount));
+            return d.name.toLowerCase() === selectedName.toLowerCase() && rem > 0;
+        });
+
+        if (matches.length === 0) return alert(t().noUnpaidForName(selectedName));
+        if (matches.length === 1) return openRepayModal(matches[0].id, []);
+        openRepayModal(matches[0].id, matches);
+    }
+
+    function openRepayModal(id, candidateList = []) {
+        const item = debts.find(d => d.id === id);
+        if (!item) return;
+
+        if (candidateList.length > 1) {
+            repayRecordSelectWrap.style.display = 'flex';
+            repayRecordSelect.innerHTML = candidateList.map(d => {
+                const rem = Math.max(0, Number(d.amount) - Number(d.paidAmount));
+                const typeLbl = d.type === 'receivable' ? t().badgeReceivable : t().badgePayable;
+                return `<option value="${d.id}">${d.date} | ${typeLbl} | ${d.note || '-'} (${formatCurrency(rem)})</option>`;
+            }).join('');
+            repayRecordSelect.value = String(id);
+        } else {
+            repayRecordSelectWrap.style.display = 'none';
+            repayRecordSelect.innerHTML = '';
+        }
+
+        applyRepayTarget(id);
+        document.getElementById('repayDate').value = document.getElementById('date').value || new Date().toISOString().split('T')[0];
+        document.getElementById('repayModal').classList.add('open');
+        document.getElementById('repayAmount').focus();
+    }
+
+    function applyRepayTarget(id) {
+        const item = debts.find(d => d.id === Number(id));
+        if (!item) return;
+
+        activeRepayId = item.id;
+        const remaining = Math.max(0, Number(item.amount) - Number(item.paidAmount));
+        document.getElementById('repayInfo').innerHTML = t().repayInfo(item.name, formatCurrency(remaining));
+        const amtInput = document.getElementById('repayAmount');
+        amtInput.max = remaining;
+        amtInput.value = remaining;
+    }
+
+    function handleRepayRecordChange() { applyRepayTarget(Number(repayRecordSelect.value)); }
+
+    function closeRepayModal() {
+        activeRepayId = null;
+        repayRecordSelectWrap.style.display = 'none';
+        document.getElementById('repayModal').classList.remove('open');
+    }
+
+    repayForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        if (activeRepayId === null) return;
+
+        const item = debts.find(d => d.id === activeRepayId);
+        if (!item) return;
+
+        const remaining = Math.max(0, Number(item.amount) - Number(item.paidAmount));
+        const payAmt = Number(document.getElementById('repayAmount').value);
+        const payDate = document.getElementById('repayDate').value;
+
+        if (isNaN(payAmt) || payAmt <= 0) return alert(t().invalidAmount);
+        if (payAmt > remaining) return alert(t().overAmount);
+        if (!payDate) return alert(t().invalidDate);
+
+        item.paidAmount = Number(item.paidAmount) + payAmt;
+        item.repayments.push({ date: payDate, amount: payAmt });
+        if (item.paidAmount >= Number(item.amount)) item.paid = true;
+
+        saveData();
+        closeRepayModal();
+        renderTable();
+    });
+
+    function togglePaid(id) {
+        debts = debts.map(item => {
+            if (item.id === id) {
+                const isCurrentlyPaid = Number(item.paidAmount) >= Number(item.amount);
+                if (isCurrentlyPaid) return { ...item, paid: false, paidAmount: 0, repayments: [] };
+                const remaining = Math.max(0, Number(item.amount) - Number(item.paidAmount));
+                const today = new Date().toISOString().split('T')[0];
+                const updatedRepayments = remaining > 0
+                    ? [...(item.repayments || []), { date: today, amount: remaining }]
+                    : (item.repayments || []);
+                return { ...item, paid: true, paidAmount: Number(item.amount), repayments: updatedRepayments };
+            }
+            return item;
+        });
+        saveData();
+        renderTable();
+    }
+
+    function deleteRecord(id) {
+        if (confirm(t().confirmDelete)) {
+            debts = debts.filter(item => item.id !== id);
+            saveData();
+            renderTable();
+        }
+    }
+
+    function openAboutModal() {
+        syncPeople();
+        const tr = t();
+        document.getElementById('aboutMeta').innerHTML = `
+            <div><strong>${tr.metaVersion}:</strong> 1.13.0</div>
+            <div><strong>${tr.metaCreator}:</strong> ${tr.metaCreatorVal}</div>
+            <div><strong>${tr.metaRecords}:</strong> ${debts.length}</div>
+            <div><strong>${tr.metaPeople}:</strong> ${Object.keys(savedPeople).length}</div>
+            <div><strong>${tr.metaStorage}:</strong> Browser LocalStorage</div>
+        `;
+        document.getElementById('aboutModal').classList.add('open');
+    }
+
+    function closeAboutModal() { document.getElementById('aboutModal').classList.remove('open'); }
+
+    function handleModalBackdrop(e, modalId) {
+        if (e.target.id === modalId) {
+            if (modalId === 'editModal') closeEditModal();
+            if (modalId === 'repayModal') closeRepayModal();
+            if (modalId === 'aboutModal') closeAboutModal();
+        }
+    }
+
+    function exportBackup() {
+        const payload = {
+            exportedAt: new Date().toISOString(),
+            creator: 'ဖိုးထွေး (ဖားကန့်) · Gemini AI',
+            people: savedPeople,
+            deletedPeople,
+            debts
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `debt-ledger-backup-${new Date().toISOString().slice(0, 10)}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+    }
+
+    searchInput.addEventListener('input', renderTable);
+    filterType.addEventListener('change', renderTable);
+    filterStatus.addEventListener('change', renderTable);
+
+    setLanguage(currentLang);
+    startSplashCountdown();
+</script>
+
+</body>
+</html>
